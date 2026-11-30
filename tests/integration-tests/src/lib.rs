@@ -29,6 +29,8 @@ mod test_delete_plan;
 #[cfg(test)]
 mod test_initialize_subscription_authority;
 #[cfg(test)]
+mod test_managed_delegatee;
+#[cfg(test)]
 mod test_reclaim_excess_rent;
 #[cfg(test)]
 mod test_resume_subscription;

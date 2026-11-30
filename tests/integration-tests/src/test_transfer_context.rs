@@ -10,6 +10,7 @@
 
 use crate::{
     state::{plan::Plan, TransferContext},
+    test_managed_delegatee::{create as create_managed, pull_with as pull_managed, Pull},
     tests::{
         asserts::TransactionResultExt,
         constants::{MINT_DECIMALS, PROGRAM_ID, SYSTEM_PROGRAM_ID, TOKEN_2022_PROGRAM_ID},
@@ -239,6 +240,63 @@ fn initiator_outside_the_policy_cannot_pull() {
         .fixed()
         .assert_err_instruction(InstructionError::InvalidAccountOwner);
     assert_eq!(get_ata_balance(&litesvm, &bob_ata), 0);
+}
+
+/// A managed pull runs the hook with the signing puller as initiator, not the
+/// managed delegatee PDA named on the delegation.
+fn setup_screened_managed_pull() -> (LiteSVM, Keypair, Pubkey, Pubkey, Pull, Vec<AccountMeta>) {
+    let (mut litesvm, alice) = setup();
+    load_transfer_hook_example(&mut litesvm);
+    let owner = Keypair::new();
+    let puller = Keypair::new();
+    litesvm.airdrop(&owner.pubkey(), 100_000_000).unwrap();
+    litesvm.airdrop(&puller.pubkey(), 100_000_000).unwrap();
+    let treasury = Pubkey::new_unique();
+
+    let mint = init_mint(
+        &mut litesvm,
+        TOKEN_2022_PROGRAM_ID,
+        MINT_DECIMALS,
+        1_000_000_000,
+        Some(alice.pubkey()),
+        &[ExtensionType::TransferHook],
+    );
+    set_transfer_hook_config(&mut litesvm, mint, Some(alice.pubkey()), Some(TRANSFER_HOOK_EXAMPLE_PROGRAM_ID));
+    let counter = install_screening_metas(&mut litesvm, mint);
+    init_ata(&mut litesvm, mint, alice.pubkey(), 100_000_000);
+    let treasury_ata = init_ata(&mut litesvm, mint, treasury, 0);
+    initialize_subscription_authority_action(&mut litesvm, &alice, mint).0.assert_ok();
+
+    let (res, managed) = create_managed(&mut litesvm, &owner, puller.pubkey(), treasury);
+    res.assert_ok();
+    let (res, delegation) =
+        CreateDelegation::new(&mut litesvm, &alice, mint, managed).fixed(50_000_000, current_ts() + days(1) as i64);
+    res.assert_ok();
+
+    let context_pda = transfer_context_pda(&get_subscription_authority_pda(&alice.pubkey(), &mint).0);
+    let pull = Pull { delegation, delegator: alice.pubkey(), mint, managed };
+    (litesvm, puller, treasury_ata, counter, pull, hook_accounts(mint, counter, context_pda))
+}
+
+#[test]
+fn managed_pull_screens_the_puller() {
+    let (mut litesvm, puller, treasury_ata, counter, pull, remaining) = setup_screened_managed_pull();
+    set_policy(&mut litesvm, pull.mint, &puller.pubkey());
+
+    pull_managed(&mut litesvm, &pull, &puller, treasury_ata, 10_000_000, remaining).assert_ok();
+
+    assert_eq!(get_ata_balance(&litesvm, &treasury_ata), 10_000_000);
+    assert_eq!(litesvm.get_account(&counter).unwrap().data[0], 1, "hook should have run once");
+}
+
+#[test]
+fn managed_pull_is_not_screened_on_the_managed_delegatee() {
+    let (mut litesvm, puller, treasury_ata, _, pull, remaining) = setup_screened_managed_pull();
+    set_policy(&mut litesvm, pull.mint, &pull.managed);
+
+    pull_managed(&mut litesvm, &pull, &puller, treasury_ata, 10_000_000, remaining)
+        .assert_err_instruction(InstructionError::InvalidAccountOwner);
+    assert_eq!(get_ata_balance(&litesvm, &treasury_ata), 0);
 }
 
 #[test]

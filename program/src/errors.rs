@@ -16,6 +16,7 @@ impl From<SubscriptionsError> for ProgramError {
 /// - **400--499**: Recurring delegation errors.
 /// - **500--599**: Plan and subscription errors.
 /// - **600--699**: Event emission errors.
+/// - **700--799**: Managed delegatee errors.
 #[derive(Debug, Copy, Clone, Error, CodamaErrors)]
 pub enum SubscriptionsError {
     // --- Generic errors (100--199) ---
@@ -196,4 +197,12 @@ pub enum SubscriptionsError {
     InvalidEventDiscriminator,
     #[error("Self program account does not match this program")]
     InvalidSelfProgram,
+
+    // --- Managed delegatee errors (700--799) ---
+    #[error("Invalid managed delegatee PDA derivation")]
+    InvalidManagedDelegateePda = 700,
+    #[error("Managed delegatee account already exists")]
+    ManagedDelegateeAlreadyExists,
+    #[error("Managed delegatee update approval does not match the current state")]
+    StaleManagedDelegateeApproval,
 }
