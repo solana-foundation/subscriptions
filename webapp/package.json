@@ -41,10 +41,10 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.0.5",
     "autoprefixer": "^10.5.6",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.22.5",
     "typescript": "~5.9.3",
-    "vite": "^8.1.6"
+    "vite": "^8.1.7"
   }
 }
