@@ -69,6 +69,76 @@
             },
             {
               "kind": "structFieldTypeNode",
+              "name": "version",
+              "type": {
+                "endian": "le",
+                "format": "u8",
+                "kind": "numberTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "bump",
+              "type": {
+                "endian": "le",
+                "format": "u8",
+                "kind": "numberTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "owner",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "id",
+              "type": {
+                "endian": "le",
+                "format": "u32",
+                "kind": "numberTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "puller",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "destination",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            }
+          ],
+          "kind": "structTypeNode"
+        },
+        "kind": "accountNode",
+        "name": "managedDelegatee",
+        "pda": {
+          "kind": "pdaLinkNode",
+          "name": "managedDelegatee"
+        }
+      },
+      {
+        "data": {
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "discriminator",
+              "type": {
+                "endian": "le",
+                "format": "u8",
+                "kind": "numberTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
               "name": "owner",
               "type": {
                 "kind": "publicKeyTypeNode"
@@ -462,6 +532,42 @@
       },
       {
         "kind": "definedTypeNode",
+        "name": "createManagedDelegateeData",
+        "type": {
+          "fields": [
+            {
+              "display": {
+                "kind": "structFieldDisplayNode",
+                "label": "ID"
+              },
+              "kind": "structFieldTypeNode",
+              "name": "id",
+              "type": {
+                "endian": "le",
+                "format": "u32",
+                "kind": "numberTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "puller",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "destination",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            }
+          ],
+          "kind": "structTypeNode"
+        }
+      },
+      {
+        "kind": "definedTypeNode",
         "name": "planTerms",
         "type": {
           "fields": [
@@ -806,6 +912,51 @@
       },
       {
         "kind": "definedTypeNode",
+        "name": "updateManagedDelegateeData",
+        "type": {
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "puller",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "destination",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "display": {
+                "kind": "structFieldDisplayNode",
+                "skip": "always"
+              },
+              "kind": "structFieldTypeNode",
+              "name": "expectedPuller",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "display": {
+                "kind": "structFieldDisplayNode",
+                "skip": "always"
+              },
+              "kind": "structFieldTypeNode",
+              "name": "expectedDestination",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            }
+          ],
+          "kind": "structTypeNode"
+        }
+      },
+      {
+        "kind": "definedTypeNode",
         "name": "updatePlanData",
         "type": {
           "fields": [
@@ -1030,6 +1181,11 @@
               "discriminator": 5,
               "kind": "enumEmptyVariantTypeNode",
               "name": "transferContext"
+            },
+            {
+              "discriminator": 6,
+              "kind": "enumEmptyVariantTypeNode",
+              "name": "managedDelegatee"
             }
           ]
         }
@@ -1599,6 +1755,24 @@
         "kind": "errorNode",
         "message": "Self program account does not match this program",
         "name": "invalidSelfProgram"
+      },
+      {
+        "code": 700,
+        "kind": "errorNode",
+        "message": "Invalid managed delegatee PDA derivation",
+        "name": "invalidManagedDelegateePda"
+      },
+      {
+        "code": 701,
+        "kind": "errorNode",
+        "message": "Managed delegatee account already exists",
+        "name": "managedDelegateeAlreadyExists"
+      },
+      {
+        "code": 702,
+        "kind": "errorNode",
+        "message": "Managed delegatee update approval does not match the current state",
+        "name": "staleManagedDelegateeApproval"
       }
     ],
     "events": [
@@ -1702,6 +1876,75 @@
         ],
         "kind": "eventNode",
         "name": "fixedTransferEvent"
+      },
+      {
+        "data": {
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "managedDelegatee",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "owner",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "puller",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "destination",
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            }
+          ],
+          "kind": "structTypeNode"
+        },
+        "discriminators": [
+          {
+            "constant": {
+              "kind": "constantValueNode",
+              "type": {
+                "kind": "bytesTypeNode"
+              },
+              "value": {
+                "data": "e445a52e51cb9a1d",
+                "encoding": "base16",
+                "kind": "bytesValueNode"
+              }
+            },
+            "kind": "constantDiscriminatorNode",
+            "offset": 0
+          },
+          {
+            "constant": {
+              "kind": "constantValueNode",
+              "type": {
+                "kind": "bytesTypeNode"
+              },
+              "value": {
+                "data": "07",
+                "encoding": "base16",
+                "kind": "bytesValueNode"
+              }
+            },
+            "kind": "constantDiscriminatorNode",
+            "offset": 8
+          }
+        ],
+        "kind": "eventNode",
+        "name": "managedDelegateeUpdatedEvent"
       },
       {
         "data": {
@@ -4371,7 +4614,7 @@
           },
           {
             "docs": [
-              "The account receiving the excess lamports. Must match the payer recorded on the target account, or its owner for a plan."
+              "The account receiving the excess lamports. Must match the payer recorded on the target account, or its owner for a plan or managed delegatee."
             ],
             "isSigner": false,
             "isWritable": true,
@@ -4413,6 +4656,370 @@
         },
         "kind": "instructionNode",
         "name": "reclaimExcessRent"
+      },
+      {
+        "accounts": [
+          {
+            "docs": [
+              "The admin creating and owning the managed delegatee"
+            ],
+            "isSigner": true,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "owner"
+          },
+          {
+            "docs": [
+              "The managed delegatee PDA being created"
+            ],
+            "isSigner": false,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "managedDelegatee"
+          },
+          {
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "11111111111111111111111111111111"
+            },
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "The system program"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "systemProgram"
+          },
+          {
+            "docs": [
+              "Optional sponsor that funds the account rent. Defaults to the owner/signer when omitted."
+            ],
+            "isOptional": true,
+            "isSigner": true,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "payer"
+          }
+        ],
+        "arguments": [
+          {
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 19
+            },
+            "defaultValueStrategy": "omitted",
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "type": {
+              "endian": "le",
+              "format": "u8",
+              "kind": "numberTypeNode"
+            }
+          },
+          {
+            "display": {
+              "flatten": true,
+              "kind": "structFieldDisplayNode"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "createManagedDelegateeData",
+            "type": {
+              "kind": "definedTypeLinkNode",
+              "name": "createManagedDelegateeData"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ],
+        "display": {
+          "intent": "Create managed delegatee",
+          "interpolatedIntent": "Create managed delegatee ${accounts.managedDelegatee}",
+          "kind": "instructionDisplayNode"
+        },
+        "kind": "instructionNode",
+        "name": "createManagedDelegatee",
+        "optionalAccountStrategy": "omitted"
+      },
+      {
+        "accounts": [
+          {
+            "docs": [
+              "The managed delegatee owner"
+            ],
+            "isSigner": true,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "owner"
+          },
+          {
+            "docs": [
+              "The managed delegatee PDA being updated"
+            ],
+            "isSigner": false,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "managedDelegatee"
+          },
+          {
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "eventAuthority"
+              }
+            },
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "The event authority PDA"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "eventAuthority"
+          },
+          {
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44"
+            },
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "This program (for self-CPI)"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "selfProgram"
+          }
+        ],
+        "arguments": [
+          {
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 20
+            },
+            "defaultValueStrategy": "omitted",
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "type": {
+              "endian": "le",
+              "format": "u8",
+              "kind": "numberTypeNode"
+            }
+          },
+          {
+            "display": {
+              "flatten": true,
+              "kind": "structFieldDisplayNode"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "updateManagedDelegateeData",
+            "type": {
+              "kind": "definedTypeLinkNode",
+              "name": "updateManagedDelegateeData"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ],
+        "display": {
+          "intent": "Update managed delegatee",
+          "interpolatedIntent": "Update managed delegatee ${accounts.managedDelegatee}",
+          "kind": "instructionDisplayNode"
+        },
+        "kind": "instructionNode",
+        "name": "updateManagedDelegatee"
+      },
+      {
+        "accounts": [
+          {
+            "docs": [
+              "The fixed or recurring delegation PDA to transfer from"
+            ],
+            "isSigner": false,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "delegationPda"
+          },
+          {
+            "docs": [
+              "The subscription-authority PDA"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "subscriptionAuthority"
+          },
+          {
+            "docs": [
+              "The delegator's ATA to transfer from"
+            ],
+            "isSigner": false,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "delegatorAta"
+          },
+          {
+            "docs": [
+              "The receiver's ATA to transfer to"
+            ],
+            "isSigner": false,
+            "isWritable": true,
+            "kind": "instructionAccountNode",
+            "name": "receiverAta"
+          },
+          {
+            "docs": [
+              "The token mint"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "tokenMint"
+          },
+          {
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "Token program"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "tokenProgram"
+          },
+          {
+            "docs": [
+              "The managed delegatee PDA named as the delegation's delegatee"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "managedDelegatee"
+          },
+          {
+            "docs": [
+              "The managed delegatee's puller or owner"
+            ],
+            "isSigner": true,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "caller"
+          },
+          {
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "eventAuthority"
+              }
+            },
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "The event authority PDA"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "eventAuthority"
+          },
+          {
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44"
+            },
+            "display": {
+              "kind": "instructionAccountDisplayNode",
+              "skip": "always"
+            },
+            "docs": [
+              "This program (for self-CPI)"
+            ],
+            "isSigner": false,
+            "isWritable": false,
+            "kind": "instructionAccountNode",
+            "name": "selfProgram"
+          }
+        ],
+        "arguments": [
+          {
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 21
+            },
+            "defaultValueStrategy": "omitted",
+            "display": {
+              "kind": "structFieldDisplayNode",
+              "skip": "always"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "type": {
+              "endian": "le",
+              "format": "u8",
+              "kind": "numberTypeNode"
+            }
+          },
+          {
+            "display": {
+              "flatten": true,
+              "kind": "structFieldDisplayNode"
+            },
+            "kind": "instructionArgumentNode",
+            "name": "transferData",
+            "type": {
+              "kind": "definedTypeLinkNode",
+              "name": "transferData"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ],
+        "display": {
+          "intent": "Transfer (managed delegatee)",
+          "interpolatedIntent": "Transfer to ${accounts.receiverAta} under a managed delegatee",
+          "kind": "instructionDisplayNode"
+        },
+        "kind": "instructionNode",
+        "name": "transferManaged"
       }
     ],
     "kind": "programNode",
@@ -4460,6 +5067,39 @@
             "type": {
               "endian": "le",
               "format": "u64",
+              "kind": "numberTypeNode"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "pdaNode",
+        "name": "managedDelegatee",
+        "seeds": [
+          {
+            "kind": "constantPdaSeedNode",
+            "type": {
+              "encoding": "utf8",
+              "kind": "stringTypeNode"
+            },
+            "value": {
+              "kind": "stringValueNode",
+              "string": "managed_delegatee"
+            }
+          },
+          {
+            "kind": "variablePdaSeedNode",
+            "name": "owner",
+            "type": {
+              "kind": "publicKeyTypeNode"
+            }
+          },
+          {
+            "kind": "variablePdaSeedNode",
+            "name": "id",
+            "type": {
+              "endian": "le",
+              "format": "u32",
               "kind": "numberTypeNode"
             }
           }
