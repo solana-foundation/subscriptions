@@ -1,6 +1,6 @@
 {
     "name": "@solana/subscriptions",
-    "version": "0.5.0",
+    "version": "0.6.0-beta.1",
     "description": "TypeScript SDK and @solana/kit plugin for the Subscriptions Solana program: token delegations, recurring payments, and subscription plans.",
     "type": "module",
     "license": "MIT",
