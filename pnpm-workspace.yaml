@@ -19,7 +19,7 @@ minimumReleaseAgeExclude:
 
 overrides:
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
-  'glob@>=9.0.0 <14.0.6': '^14.0.6'
+  'glob@<14.0.6': '^14.0.6'
   'minimatch@<11.0.8': '^11.0.8'
   react-router@>=8.0.0 <8.5.1: ^8.5.1
   terser@>=5.0.0 <5.51.3: ^5.51.3
