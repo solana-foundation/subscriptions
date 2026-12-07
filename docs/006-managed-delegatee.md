@@ -53,8 +53,9 @@ limits, requires:
 3. `caller` is `puller` or `owner`.
 4. `destination` is zero or the owner of `receiver_ata`.
 
-`TransferFixed`/`TransferRecurring` cannot pull a bound delegation: a PDA cannot
-sign. Transfer events log the PDA as `delegatee`; on hooked mints `caller` is the
+`TransferFixed`/`TransferRecurring` cannot pull a bound delegation: they
+require the delegatee to sign, and no transaction can sign for a PDA. Transfer
+events log the PDA as `delegatee`; on hooked mints `caller` is the
 `TransferContext` initiator (ADR-005).
 
 ## Rotation
