@@ -63,6 +63,10 @@ events log the PDA as `delegatee`; on hooked mints `caller` is the
 One `UpdateManagedDelegatee` rebinds every delegation to a new treasury or
 operator. Pulls by the old puller fail once it lands. No subscriber action.
 
+The owner is fixed for the account's lifetime. Use a multisig (e.g. Squads) as
+owner so its keys rotate without changing the address; losing the owner means
+every subscriber re-approves against a new managed delegatee.
+
 ## Compatibility
 
 No change to delegation layouts, create, transfer or revoke instructions, Plans
