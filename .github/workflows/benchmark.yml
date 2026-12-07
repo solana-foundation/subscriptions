@@ -3,33 +3,19 @@ name: Benchmark
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
-permissions:
-  pull-requests: write
-
-env:
-  SOLANA_VERSION: '4.0.0'
-
 jobs:
   compute-units:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - uses: ./.github/actions/setup
-        with:
-          rust-cache-key: 'rust-dev'
-          solana-version: ${{ env.SOLANA_VERSION }}
-
-      - name: Run benchmark
-        run: just test-and-benchmark
-
-      - name: Report compute units
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        uses: solana-foundation/github-actions/cu-benchmark@e6ed2eb93c55eca911dbc711fb08683b42926a28
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: solana-foundation/github-workflows/.github/workflows/cu-benchmark.yml@326993a9ccdf8ca4bb8dda940f786b1639973fc4 # v0.7.0
+    with:
+      report-path: tests/integration-tests/cu_report.md
+      rust-cache-key: rust-dev
