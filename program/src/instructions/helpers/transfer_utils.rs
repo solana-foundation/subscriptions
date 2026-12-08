@@ -206,16 +206,15 @@ pub fn transfer_with_delegate(
         return Ok(());
     }
 
-    TransferChecked {
-        from: accounts.delegator_ata,
-        mint: accounts.token_mint,
-        to: accounts.to_ata,
-        authority: accounts.subscription_authority_pda,
+    TransferChecked::new(
+        accounts.delegator_ata,
+        accounts.token_mint,
+        accounts.to_ata,
+        accounts.subscription_authority_pda,
         amount,
         decimals,
-        token_program: accounts.token_program.address(),
-    }
-    .invoke_signed(&signer)?;
+    )
+    .invoke_signed_with_unverified_program(&signer, accounts.token_program.address())?;
 
     Ok(())
 }
