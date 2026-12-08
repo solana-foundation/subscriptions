@@ -113,14 +113,8 @@ pub fn process(accounts: &mut [AccountView]) -> ProgramResult {
     // approve on the user's ATA — sponsor only funds rent. The user must
     // still sign this instruction so the Approve CPI succeeds.
     if accounts.token_program.address().eq(&TOKEN_2022_PROGRAM_ID) {
-        Approve2022 {
-            token_program: accounts.token_program.address(),
-            source: accounts.user_ata,
-            delegate: accounts.subscription_authority,
-            authority: accounts.user,
-            amount: u64::MAX,
-        }
-        .invoke()?;
+        Approve2022::new(accounts.user_ata, accounts.subscription_authority, accounts.user, u64::MAX)
+            .invoke_with_unverified_program(accounts.token_program.address())?;
     } else {
         ApproveSpl::new(accounts.user_ata, accounts.subscription_authority, accounts.user, u64::MAX).invoke()?;
     }
