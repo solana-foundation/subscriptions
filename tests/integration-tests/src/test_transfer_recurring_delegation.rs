@@ -573,7 +573,7 @@ fn test_recurring_transfer_token_revoke() {
         result.unwrap_err().err,
         InstructionError(
             0,
-            solana_instruction::error::InstructionError::Custom(
+            solana_instruction_error::InstructionError::Custom(
                 spl_token_interface::error::TokenError::OwnerMismatch as u32
             ),
         )
@@ -602,7 +602,7 @@ fn test_recurring_transfer_token_revoke() {
         result.unwrap_err().err,
         InstructionError(
             0,
-            solana_instruction::error::InstructionError::Custom(
+            solana_instruction_error::InstructionError::Custom(
                 spl_token_interface::error::TokenError::InsufficientFunds as u32,
             ),
         )

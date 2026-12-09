@@ -25,7 +25,8 @@ use crate::{
 use litesvm::{types::TransactionResult, LiteSVM};
 use solana_account::Account;
 use solana_clock::Clock;
-use solana_instruction::{error::InstructionError, AccountMeta};
+use solana_instruction::AccountMeta;
+use solana_instruction_error::InstructionError;
 use solana_keypair::Keypair;
 use solana_pubkey::Pubkey;
 use solana_signer::Signer;

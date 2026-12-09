@@ -3,7 +3,7 @@ use std::string::String;
 use crate::errors::SubscriptionsError;
 
 use litesvm::types::{FailedTransactionMetadata, TransactionMetadata, TransactionResult};
-use solana_instruction::error::InstructionError;
+use solana_instruction_error::InstructionError;
 use solana_transaction_error::TransactionError;
 
 pub trait TransactionResultExt {

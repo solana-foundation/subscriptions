@@ -5417,7 +5417,7 @@ dependencies = [
  "solana-instruction",
  "solana-keypair",
  "solana-program-pack",
- "solana-pubkey 3.0.0",
+ "solana-pubkey 4.2.1",
  "solana-sdk-ids",
  "solana-signer",
  "spl-associated-token-account-interface",

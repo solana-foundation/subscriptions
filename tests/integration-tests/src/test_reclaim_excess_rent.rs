@@ -215,7 +215,7 @@ fn reclaim_excess_rent_foreign_account_rejected() {
 
     assert_eq!(
         res.unwrap_err().err,
-        InstructionError(0, solana_instruction::error::InstructionError::InvalidAccountOwner)
+        InstructionError(0, solana_instruction_error::InstructionError::InvalidAccountOwner)
     );
 }
 
