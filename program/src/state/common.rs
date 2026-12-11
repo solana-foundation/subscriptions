@@ -71,6 +71,8 @@ pub enum AccountDiscriminator {
     SubscriptionDelegation = 4,
     /// [`TransferContext`](super::transfer_context::TransferContext) account.
     TransferContext = 5,
+    /// [`ManagedDelegatee`](super::managed_delegatee::ManagedDelegatee) account.
+    ManagedDelegatee = 6,
 }
 
 impl TryFrom<u8> for AccountDiscriminator {
@@ -83,6 +85,7 @@ impl TryFrom<u8> for AccountDiscriminator {
             3 => Ok(Self::RecurringDelegation),
             4 => Ok(Self::SubscriptionDelegation),
             5 => Ok(Self::TransferContext),
+            6 => Ok(Self::ManagedDelegatee),
             _ => Err(SubscriptionsError::InvalidAccountDiscriminator.into()),
         }
     }
@@ -125,6 +128,14 @@ pub fn verify_plan_pda(owner: &Address, plan_id: u64, bump: u8) -> Result<Addres
 /// Finds the canonical plan PDA and bump for the given owner and plan id.
 pub fn find_plan_pda(owner: &Address, plan_id: u64) -> (Address, u8) {
     Address::find_program_address(&[crate::state::plan::Plan::SEED, owner.as_ref(), &plan_id.to_le_bytes()], &crate::ID)
+}
+
+/// Finds the canonical managed delegatee PDA and bump for the given owner and id.
+pub fn find_managed_delegatee_pda(owner: &Address, id: u32) -> (Address, u8) {
+    Address::find_program_address(
+        &[crate::state::managed_delegatee::ManagedDelegatee::SEED, owner.as_ref(), &id.to_le_bytes()],
+        &crate::ID,
+    )
 }
 
 /// Rejects non-zero `end_ts` that falls within one billing period of `current_time`.
