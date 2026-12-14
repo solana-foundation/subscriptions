@@ -15,6 +15,7 @@ use solana_transaction::Transaction;
 use spl_associated_token_account_interface::address::get_associated_token_address_with_program_id;
 use spl_token_2022_interface::{
     extension::{
+        account_len,
         confidential_transfer::ConfidentialTransferMint,
         immutable_owner::ImmutableOwner,
         mint_close_authority::MintCloseAuthority,
@@ -332,8 +333,13 @@ fn init_token_account_at(
     let account_extensions = if token_program == crate::tests::constants::TOKEN_2022_PROGRAM_ID {
         let mint_account = litesvm.get_account(&mint).unwrap();
         let mint_state = StateWithExtensions::<Mint2022>::unpack(&mint_account.data).unwrap();
-        let mint_extensions = mint_state.get_extension_types().unwrap();
-        ExtensionType::get_required_init_account_extensions(&mint_extensions)
+        let mut account_extensions = vec![];
+        account_len::try_for_each_required_init_account_extension(mint_state.get_tlv_data(), |extension_type| {
+            account_extensions.push(extension_type);
+            Ok(())
+        })
+        .unwrap();
+        account_extensions
     } else {
         vec![]
     };
