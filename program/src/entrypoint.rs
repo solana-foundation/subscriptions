@@ -1,11 +1,12 @@
 use pinocchio::{account::AccountView, entrypoint, Address, ProgramResult};
 
 use crate::instructions::{
-    cancel_subscription, cancel_subscription_now, close_subscription_authority, create_fixed_delegation, create_plan,
-    create_recurring_delegation, delete_plan, emit_event, initialize_subscription_authority, reclaim_excess_rent,
-    resume_subscription, revoke_abandoned_delegation, revoke_abandoned_subscription, revoke_delegation,
-    revoke_subscription_authority, subscribe, transfer_fixed_delegation, transfer_recurring_delegation,
-    transfer_subscription, update_plan, SubscriptionsInstruction,
+    cancel_subscription, cancel_subscription_now, close_subscription_authority, create_fixed_delegation,
+    create_managed_delegatee, create_plan, create_recurring_delegation, delete_plan, emit_event,
+    initialize_subscription_authority, reclaim_excess_rent, resume_subscription, revoke_abandoned_delegation,
+    revoke_abandoned_subscription, revoke_delegation, revoke_subscription_authority, subscribe,
+    transfer_fixed_delegation, transfer_managed, transfer_recurring_delegation, transfer_subscription,
+    update_managed_delegatee, update_plan, SubscriptionsInstruction,
 };
 
 entrypoint!(process_instruction);
@@ -39,6 +40,9 @@ pub fn process_instruction(
         SubscriptionsInstruction::RevokeAbandonedDelegation => revoke_abandoned_delegation::process(accounts),
         SubscriptionsInstruction::RevokeAbandonedSubscription => revoke_abandoned_subscription::process(accounts),
         SubscriptionsInstruction::ReclaimExcessRent => reclaim_excess_rent::process(accounts),
+        SubscriptionsInstruction::CreateManagedDelegatee(data) => create_managed_delegatee::process(accounts, &data),
+        SubscriptionsInstruction::UpdateManagedDelegatee(data) => update_managed_delegatee::process(accounts, &data),
+        SubscriptionsInstruction::TransferManaged(data) => transfer_managed::process(accounts, &data),
         SubscriptionsInstruction::EmitEvent => emit_event::process(accounts),
     }
 }

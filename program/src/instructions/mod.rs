@@ -8,11 +8,13 @@ pub mod cancel_subscription;
 pub mod cancel_subscription_now;
 pub mod close_subscription_authority;
 pub mod create_fixed_delegation;
+pub mod create_managed_delegatee;
 pub use create_fixed_delegation::CreateFixedDelegationData;
 pub mod create_plan;
 pub mod create_recurring_delegation;
 pub mod delete_plan;
 pub mod subscribe;
+pub mod update_managed_delegatee;
 pub mod update_plan;
 pub use create_recurring_delegation::CreateRecurringDelegationData;
 pub mod emit_event;
@@ -25,6 +27,7 @@ pub mod revoke_abandoned_subscription;
 pub mod revoke_delegation;
 pub mod revoke_subscription_authority;
 pub mod transfer_fixed_delegation;
+pub mod transfer_managed;
 pub mod transfer_recurring_delegation;
 pub mod transfer_subscription;
 
@@ -37,9 +40,11 @@ use pinocchio::error::ProgramError;
 
 use crate::event_engine::EMIT_EVENT_IX_DISC;
 use crate::instructions::cancel_subscription_now::CancelSubscriptionNowData;
+use crate::instructions::create_managed_delegatee::CreateManagedDelegateeData;
 use crate::instructions::create_plan::PlanData;
 use crate::instructions::resume_subscription::ResumeData;
 use crate::instructions::subscribe::SubscribeData;
+use crate::instructions::update_managed_delegatee::UpdateManagedDelegateeData;
 use crate::instructions::update_plan::UpdatePlanData;
 use crate::SubscriptionsError;
 
@@ -506,13 +511,95 @@ pub enum SubscriptionsInstruction {
     #[codama(account(
         name = "receiver",
         writable,
-        docs = "The account receiving the excess lamports. Must match the payer recorded on the target account, or its owner for a plan."
+        docs = "The account receiving the excess lamports. Must match the payer recorded on the target account, or its owner for a plan or managed delegatee."
     ))]
     #[codama(display(
         intent = "Reclaim excess rent",
         interpolated_intent = "Reclaim excess rent from ${accounts.targetAccount} to ${accounts.receiver}"
     ))]
     ReclaimExcessRent = 18,
+
+    #[codama(account(name = "owner", signer, writable, docs = "The admin creating and owning the managed delegatee"))]
+    #[codama(account(name = "managed_delegatee", writable, docs = "The managed delegatee PDA being created"))]
+    #[codama(account(
+        name = "system_program", display(skip = always),
+        docs = "The system program",
+        default_value = program("system")
+    ))]
+    #[codama(account(
+        name = "payer",
+        signer,
+        writable,
+        optional,
+        docs = "Optional sponsor that funds the account rent. Defaults to the owner/signer when omitted."
+    ))]
+    #[codama(optional_account_strategy = omitted)]
+    #[codama(display(
+        intent = "Create managed delegatee",
+        interpolated_intent = "Create managed delegatee ${accounts.managedDelegatee}"
+    ))]
+    CreateManagedDelegatee(
+        #[codama(name = "create_managed_delegatee_data")]
+        #[codama(display(flatten))]
+        CreateManagedDelegateeData,
+    ) = 19,
+
+    #[codama(account(name = "owner", signer, docs = "The managed delegatee owner"))]
+    #[codama(account(name = "managed_delegatee", writable, docs = "The managed delegatee PDA being updated"))]
+    #[codama(account(
+        name = "event_authority", display(skip = always),
+        docs = "The event authority PDA",
+        default_value = pda("eventAuthority")
+    ))]
+    #[codama(account(
+        name = "self_program", display(skip = always),
+        docs = "This program (for self-CPI)",
+        default_value = public_key("De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44")
+    ))]
+    #[codama(display(
+        intent = "Update managed delegatee",
+        interpolated_intent = "Update managed delegatee ${accounts.managedDelegatee}"
+    ))]
+    UpdateManagedDelegatee(
+        #[codama(name = "update_managed_delegatee_data")]
+        #[codama(display(flatten))]
+        UpdateManagedDelegateeData,
+    ) = 20,
+
+    #[codama(account(
+        name = "delegation_pda",
+        writable,
+        docs = "The fixed or recurring delegation PDA to transfer from"
+    ))]
+    #[codama(account(name = "subscription_authority", docs = "The subscription-authority PDA"))]
+    #[codama(account(name = "delegator_ata", writable, docs = "The delegator's ATA to transfer from"))]
+    #[codama(account(name = "receiver_ata", writable, docs = "The receiver's ATA to transfer to"))]
+    #[codama(account(name = "token_mint", docs = "The token mint"))]
+    #[codama(account(name = "token_program", display(skip = always), docs = "Token program"))]
+    #[codama(account(
+        name = "managed_delegatee",
+        docs = "The managed delegatee PDA named as the delegation's delegatee"
+    ))]
+    #[codama(account(name = "caller", signer, docs = "The managed delegatee's puller or owner"))]
+    #[codama(account(
+        name = "event_authority", display(skip = always),
+        docs = "The event authority PDA",
+        default_value = pda("eventAuthority")
+    ))]
+    #[codama(account(
+        name = "self_program", display(skip = always),
+        docs = "This program (for self-CPI)",
+        default_value = public_key("De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44")
+    ))]
+    #[codama(display(
+        intent = "Transfer (managed delegatee)",
+        interpolated_intent = "Transfer to ${accounts.receiverAta} under a managed delegatee"
+    ))]
+    TransferManaged(
+        #[codama(name = "transfer_data")]
+        #[codama(display(flatten))]
+        TransferData,
+    ) = 21,
 
     #[codama(skip)]
     #[codama(account(
@@ -580,6 +667,18 @@ impl SubscriptionsInstruction {
             revoke_abandoned_delegation::DISCRIMINATOR => Ok(Self::RevokeAbandonedDelegation),
             revoke_abandoned_subscription::DISCRIMINATOR => Ok(Self::RevokeAbandonedSubscription),
             reclaim_excess_rent::DISCRIMINATOR => Ok(Self::ReclaimExcessRent),
+            create_managed_delegatee::DISCRIMINATOR => {
+                let loaded = CreateManagedDelegateeData::load(rest)?;
+                Ok(Self::CreateManagedDelegatee(loaded.clone()))
+            }
+            update_managed_delegatee::DISCRIMINATOR => {
+                let loaded = UpdateManagedDelegateeData::load(rest)?;
+                Ok(Self::UpdateManagedDelegatee(loaded.clone()))
+            }
+            transfer_managed::DISCRIMINATOR => {
+                let loaded = TransferData::load(rest)?;
+                Ok(Self::TransferManaged(loaded.clone()))
+            }
             &EMIT_EVENT_IX_DISC => Ok(Self::EmitEvent),
             _ => Err(SubscriptionsError::InvalidInstruction.into()),
         }
@@ -608,6 +707,9 @@ impl fmt::Display for SubscriptionsInstruction {
             Self::RevokeAbandonedDelegation => write!(f, "revoke_abandoned_delegation"),
             Self::RevokeAbandonedSubscription => write!(f, "revoke_abandoned_subscription"),
             Self::ReclaimExcessRent => write!(f, "reclaim_excess_rent"),
+            Self::CreateManagedDelegatee(_) => write!(f, "create_managed_delegatee"),
+            Self::UpdateManagedDelegatee(_) => write!(f, "update_managed_delegatee"),
+            Self::TransferManaged(_) => write!(f, "transfer_managed"),
             Self::EmitEvent => write!(f, "emit_event"),
         }
     }
