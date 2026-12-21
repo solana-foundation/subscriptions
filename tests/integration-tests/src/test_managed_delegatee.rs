@@ -18,6 +18,7 @@ use crate::{
     SubscriptionsError,
 };
 use litesvm::{types::TransactionResult, LiteSVM};
+use solana_clock::Clock;
 use solana_instruction::{AccountMeta, Instruction};
 use solana_instruction_error::InstructionError;
 use solana_keypair::Keypair;
@@ -289,9 +290,13 @@ fn stranger_cannot_pull() {
 #[test]
 fn recurring_pull_respects_period_limit() {
     let mut e = env(true);
-    let expiry = current_ts() + days(30) as i64;
-    let (res, delegation) =
-        CreateDelegation::new(&mut e.litesvm, &e.alice, e.mint, e.managed).recurring(40, days(1), current_ts(), expiry);
+    let now = e.litesvm.get_sysvar::<Clock>().unix_timestamp;
+    let (res, delegation) = CreateDelegation::new(&mut e.litesvm, &e.alice, e.mint, e.managed).recurring(
+        40,
+        days(1),
+        now,
+        now + days(30) as i64,
+    );
     res.assert_ok();
     let p = Pull { delegation, delegator: e.alice.pubkey(), mint: e.mint, managed: e.managed };
 
