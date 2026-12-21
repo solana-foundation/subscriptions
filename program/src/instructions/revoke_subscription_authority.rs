@@ -64,12 +64,8 @@ pub fn process(accounts: &[AccountView]) -> ProgramResult {
     // Revoke before close so the account-closing lamport move is the last mutation.
     if current_delegate == Some(expected_delegate) {
         if accounts.token_program.address().eq(&TOKEN_2022_PROGRAM_ID) {
-            Revoke2022 {
-                source: accounts.user_ata,
-                authority: accounts.user,
-                token_program: accounts.token_program.address(),
-            }
-            .invoke()?;
+            Revoke2022::new(accounts.user_ata, accounts.user)
+                .invoke_with_unverified_program(accounts.token_program.address())?;
         } else {
             RevokeSpl::new(accounts.user_ata, accounts.user).invoke()?;
         }
