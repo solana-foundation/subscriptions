@@ -18,7 +18,8 @@ use crate::{
     SubscriptionsError,
 };
 use litesvm::{types::TransactionResult, LiteSVM};
-use solana_instruction::{error::InstructionError, AccountMeta, Instruction};
+use solana_instruction::{AccountMeta, Instruction};
+use solana_instruction_error::InstructionError;
 use solana_keypair::Keypair;
 use solana_pubkey::Pubkey;
 use solana_signer::Signer;
