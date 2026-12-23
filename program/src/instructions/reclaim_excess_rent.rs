@@ -3,8 +3,8 @@ use pinocchio::{error::ProgramError, AccountView, ProgramResult};
 use crate::{
     reclaim_excess,
     state::{
-        common::AccountDiscriminator, fixed_delegation::FixedDelegation, plan::Plan,
-        recurring_delegation::RecurringDelegation, subscription_authority::SubscriptionAuthority,
+        common::AccountDiscriminator, fixed_delegation::FixedDelegation, managed_delegatee::ManagedDelegatee,
+        plan::Plan, recurring_delegation::RecurringDelegation, subscription_authority::SubscriptionAuthority,
         subscription_delegation::SubscriptionDelegation, versioning::check_and_update_version,
     },
     AccountCheck, ProgramAccount, SubscriptionsError, WritableAccount, DISCRIMINATOR_OFFSET,
@@ -42,7 +42,7 @@ pub const DISCRIMINATOR: &u8 = &18;
 ///
 /// Permissionless: the receiver is forced to the recorded address, the `payer`
 /// for [`SubscriptionAuthority`] and the three delegation kinds and the `owner`
-/// for [`Plan`], matching where rent goes on close.
+/// for [`Plan`] and [`ManagedDelegatee`], matching where rent goes on close.
 pub fn process(accounts: &mut [AccountView]) -> ProgramResult {
     let accounts = ReclaimExcessRentAccounts::try_from(accounts)?;
 
@@ -70,6 +70,10 @@ pub fn process(accounts: &mut [AccountView]) -> ProgramResult {
             }
             AccountDiscriminator::SubscriptionAuthority => SubscriptionAuthority::load(&data)?.payer,
             AccountDiscriminator::Plan => Plan::load(&data)?.owner,
+            AccountDiscriminator::ManagedDelegatee => {
+                check_and_update_version(&mut data, kind)?;
+                ManagedDelegatee::load(&data)?.owner
+            }
             AccountDiscriminator::TransferContext => return Err(SubscriptionsError::InvalidAccountDiscriminator.into()),
         }
     };

@@ -25,8 +25,11 @@ pub const DISCRIMINATOR: &u8 = &4;
 /// `amount`, performs the SPL token transfer via the [`SubscriptionAuthority`](crate::SubscriptionAuthority)
 /// PDA, and emits a [`FixedTransferEvent`].
 pub fn process(accounts: &mut [AccountView], transfer: &TransferData) -> ProgramResult {
-    let accounts_struct = DelegationTransferAccounts::try_from(accounts)?;
+    execute(DelegationTransferAccounts::try_from(accounts)?, transfer)
+}
 
+/// Runs the transfer against already-validated accounts.
+pub fn execute(accounts_struct: DelegationTransferAccounts, transfer: &TransferData) -> ProgramResult {
     let remaining_amount: u64;
     let delegatee_address: Address;
     let init_id: i64;
@@ -74,7 +77,7 @@ pub fn process(accounts: &mut [AccountView], transfer: &TransferData) -> Program
         },
         accounts_struct.remaining,
         &TransferContextInput {
-            initiator: accounts_struct.delegatee,
+            initiator: accounts_struct.initiator,
             delegation: accounts_struct.delegation_pda.address(),
             delegation_kind: AccountDiscriminator::FixedDelegation,
         },

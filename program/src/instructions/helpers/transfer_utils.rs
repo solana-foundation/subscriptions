@@ -52,7 +52,7 @@ fn get_mint_decimals(data: &[u8]) -> Result<u8, SubscriptionsError> {
     data.get(MINT_DECIMALS_OFFSET).copied().ok_or(SubscriptionsError::InvalidAccountData)
 }
 
-/// Validated accounts shared by `TransferFixed` and `TransferRecurring` (identical layouts).
+/// Validated accounts shared by `TransferFixed`, `TransferRecurring` and `TransferManaged`.
 pub struct DelegationTransferAccounts<'a> {
     pub delegation_pda: &'a mut AccountView,
     pub subscription_authority: &'a AccountView,
@@ -60,7 +60,10 @@ pub struct DelegationTransferAccounts<'a> {
     pub receiver_ata: &'a AccountView,
     pub token_mint: &'a AccountView,
     pub token_program: &'a AccountView,
+    /// Must match the delegation's `delegatee`.
     pub delegatee: &'a AccountView,
+    /// The signer that pulled: `delegatee` itself, or a managed delegatee's caller.
+    pub initiator: &'a AccountView,
     pub event_authority: &'a AccountView,
     pub self_program: &'a AccountView,
     pub remaining: &'a [AccountView],
@@ -76,6 +79,38 @@ impl<'a> TryFrom<&'a mut [AccountView]> for DelegationTransferAccounts<'a> {
             return Err(SubscriptionsError::NotEnoughAccountKeys.into());
         };
 
+        Self::new(
+            delegation_pda,
+            subscription_authority,
+            delegator_ata,
+            receiver_ata,
+            token_mint,
+            token_program,
+            delegatee,
+            delegatee,
+            event_authority,
+            self_program,
+            remaining,
+        )
+    }
+}
+
+impl<'a> DelegationTransferAccounts<'a> {
+    /// Validates the accounts; `initiator` must sign.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        delegation_pda: &'a mut AccountView,
+        subscription_authority: &'a AccountView,
+        delegator_ata: &'a AccountView,
+        receiver_ata: &'a AccountView,
+        token_mint: &'a AccountView,
+        token_program: &'a AccountView,
+        delegatee: &'a AccountView,
+        initiator: &'a AccountView,
+        event_authority: &'a AccountView,
+        self_program: &'a AccountView,
+        remaining: &'a [AccountView],
+    ) -> Result<Self, ProgramError> {
         ProgramAccount::check(delegation_pda)?;
         WritableAccount::check(delegation_pda)?;
         WritableAccount::check(delegator_ata)?;
@@ -84,7 +119,7 @@ impl<'a> TryFrom<&'a mut [AccountView]> for DelegationTransferAccounts<'a> {
         TokenProgramInterface::check(token_program)?;
         MintInterface::check_with_program(token_mint, token_program)?;
         TokenAccountInterface::check_accounts_with_program(token_program, &[delegator_ata, receiver_ata])?;
-        SignerAccount::check(delegatee)?;
+        SignerAccount::check(initiator)?;
 
         Ok(Self {
             delegation_pda,
@@ -94,6 +129,7 @@ impl<'a> TryFrom<&'a mut [AccountView]> for DelegationTransferAccounts<'a> {
             token_mint,
             token_program,
             delegatee,
+            initiator,
             event_authority,
             self_program,
             remaining,
