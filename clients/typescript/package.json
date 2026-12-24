@@ -41,17 +41,17 @@
     },
     "dependencies": {
         "@solana-program/system": "^0.16.0",
-        "@solana-program/token": "^0.18.0",
-        "@solana-program/token-2022": "^0.20.2",
+        "@solana-program/token": "^0.19.0",
+        "@solana-program/token-2022": "^0.21.0",
         "@solana/kit-plugin-rpc": "^0.23.0",
-        "@solana/kit-plugin-signer": "^0.23.0",
-        "@solana/program-client-core": "^8.6.0"
+        "@solana/kit-plugin-signer": "^0.24.0",
+        "@solana/program-client-core": "^8.7.0"
     },
     "peerDependencies": {
         "@solana/kit": "^8.5.0"
     },
     "devDependencies": {
-        "@solana/kit": "^8.6.0",
+        "@solana/kit": "^8.7.0",
         "@solana/kit-plugin-litesvm": "^0.23.0",
         "@solana/surfpool": "^1.6.1",
         "@swig-wallet/kit": "^2.1.0",
